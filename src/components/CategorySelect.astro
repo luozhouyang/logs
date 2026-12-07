@@ -1,0 +1,124 @@
+---
+/**
+ * shadcn-style category menu for the header.
+ *
+ * The options are anchors, not form values: prefetch, new-tab and no-JS
+ * reading all keep working. `variant` switches between the compact desktop
+ * trigger and the full-width mobile one.
+ */
+import Icon from "@cloudflare/nimbus-docs/components/Icon.astro";
+import { cn } from "@/lib/cn";
+import type { CategoryGroup } from "@/lib/categories";
+
+interface Props {
+  id: string;
+  categories: CategoryGroup[];
+  active: string;
+  allHref: string;
+  label: string;
+  allLabel: string;
+  variant?: "compact" | "full";
+}
+
+const {
+  id,
+  categories,
+  active,
+  allHref,
+  label,
+  allLabel,
+  variant = "compact",
+} = Astro.props;
+
+const current = categories.find((category) => category.slug === active);
+const currentLabel = current?.label ?? allLabel;
+const menuId = `${id}-menu`;
+const triggerId = `${id}-trigger`;
+const itemClass =
+  "flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-foreground no-underline outline-none transition-colors hover:bg-accent focus-visible:bg-accent";
+---
+
+<div
+  data-category-select
+  data-state="closed"
+  class={cn("group relative", variant === "full" && "w-full")}
+>
+  <button
+    id={triggerId}
+    type="button"
+    data-category-trigger
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-controls={menuId}
+    class={cn(
+      "inline-flex items-center gap-2 rounded-md font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+      variant === "compact"
+        ? "h-8 px-2.5 text-[0.8125rem]"
+        : "h-9 w-full justify-between border border-border bg-card px-3 text-sm",
+    )}
+  >
+    <span class="flex min-w-0 items-center gap-2">
+      <Icon name="ph:folder-simple" class="h-4 w-4 shrink-0" />
+      <span class="shrink-0 text-muted-foreground">{label}:</span>
+      <span class="truncate text-foreground">{currentLabel}</span>
+    </span>
+    <Icon
+      name="ph:caret-down"
+      class="h-3 w-3 shrink-0 opacity-50 transition-transform group-data-[state=open]:rotate-180"
+    />
+  </button>
+
+  <div
+    id={menuId}
+    data-category-menu
+    role="menu"
+    aria-labelledby={triggerId}
+    hidden
+    class={cn(
+      "absolute top-full z-50 mt-1 rounded-lg border border-border bg-card p-1 shadow-lg",
+      variant === "compact" ? "start-0 min-w-52" : "inset-x-0",
+    )}
+  >
+    <a
+      href={allHref}
+      role="menuitem"
+      data-category-item
+      class={itemClass}
+      aria-current={active === "" ? "page" : undefined}
+    >
+      <Icon
+        name="ph:check"
+        class={cn("h-4 w-4 shrink-0", active === "" ? "opacity-100" : "opacity-0")}
+      />
+      <span class="flex-1">{allLabel}</span>
+    </a>
+
+    <div class="my-1 h-px bg-border" role="none"></div>
+
+    {categories.map((category) => (
+      <a
+        href={category.href}
+        role="menuitem"
+        data-category-item
+        class={itemClass}
+        aria-current={active === category.slug ? "page" : undefined}
+      >
+        <Icon
+          name="ph:check"
+          class={cn(
+            "h-4 w-4 shrink-0",
+            active === category.slug ? "opacity-100" : "opacity-0",
+          )}
+        />
+        <span class="flex-1">{category.label}</span>
+        <span class="text-xs tabular-nums text-muted-foreground">
+          {category.count}
+        </span>
+      </a>
+    ))}
+  </div>
+</div>
+
+<script>
+  import "./category-select.client";
+</script>

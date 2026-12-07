@@ -786,7 +786,11 @@ body:not(:has([data-mobile-sidebar])) [data-menu-btn] {
 
 /* Phones: the section tabs sit on a second header row. */
 @media (max-width: 47.999rem) {
-	:root:has([data-nb-header-tabs]) {
+	:root:has([data-nb-header-tabs]),
+	:root:has([data-nb-category-row]) {
 		--nb-header-height: 6rem;
+	}
+	:root:has([data-nb-header-tabs]):has([data-nb-category-row]) {
+		--nb-header-height: 8.5rem;
 	}
 }

@@ -8,6 +8,9 @@ import SearchTrigger from "./ui/search/SearchTrigger.astro";
 import { ShortcutsToggle } from "./ui/shortcuts";
 import { config } from "virtual:nimbus/config";
 import { getCollectionUrl, getSidebarSections, stripBase, withBase } from "@cloudflare/nimbus-docs/runtime";
+import CategorySelect from "./CategorySelect.astro";
+import { categoryFromPath, loadCategoryGroups } from "../lib/categories";
+import { localeFromPath, localePath, type Locale } from "../lib/i18n";
 
 interface Props {
   /** Astro collection id for the current page, forwarded from DocsLayout. */
@@ -30,6 +33,19 @@ const { collection, showSidebar = true, sections: sectionsProp } = Astro.props;
 
 // Normalize trailing slash so isActive matches sidebar hrefs.
 const currentSlug = stripBase(Astro.url.pathname, import.meta.env.BASE_URL).replace(/\/$/, "") || "/";
+const locale: Locale = localeFromPath(currentSlug);
+const categoryGroups = await loadCategoryGroups(locale);
+const pathCategory = categoryFromPath(locale, currentSlug);
+const activeCategory = categoryGroups.some(
+  (category) => category.slug === pathCategory,
+)
+  ? pathCategory
+  : "";
+const categoryCopy =
+  locale === "zh"
+    ? { label: "分类", all: "全部文章" }
+    : { label: "Category", all: "All posts" };
+const allPostsHref = localePath(locale, "/");
 const sidebarSections =
   sectionsProp ?? (await getSidebarSections(currentSlug, { collection }));
 // An API reference beside the docs isn't in the docs sidebar, so the docs and
@@ -68,6 +84,19 @@ const resolveSectionHref = (href: string): string =>
           <span class="font-semibold text-sm">{config.title}</span>
         </a>
       </slot>
+
+      <span aria-hidden="true" class="hidden md:block h-5 w-px shrink-0 bg-border"></span>
+      <div class="hidden md:block">
+        <CategorySelect
+          id="category-select-desktop"
+          categories={categoryGroups}
+          active={activeCategory}
+          allHref={allPostsHref}
+          label={categoryCopy.label}
+          allLabel={categoryCopy.all}
+          variant="compact"
+        />
+      </div>
 
       {showSections && (
         <nav aria-label="Sections" class="hidden md:flex items-center gap-1 ms-4 ps-4 border-s border-border h-6 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -122,6 +151,20 @@ const resolveSectionHref = (href: string): string =>
       )}
     </div>
   </div>
+
+  {/* Phones: the category select gets its own row under the bar. */}
+  <div data-nb-category-row class="md:hidden flex items-center h-10 px-4">
+    <CategorySelect
+      id="category-select-mobile"
+      categories={categoryGroups}
+      active={activeCategory}
+      allHref={allPostsHref}
+      label={categoryCopy.label}
+      allLabel={categoryCopy.all}
+      variant="full"
+    />
+  </div>
+
   {/* Phones: the tabs on a row of their own under the bar. */}
   {showSections && (
     <nav aria-label="Sections" data-nb-header-tabs class="md:hidden flex items-center gap-1 h-10 px-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
