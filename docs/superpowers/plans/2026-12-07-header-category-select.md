@@ -1,6 +1,6 @@
 # Header 分类下拉与分类页 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 在 Header 增加 shadcn 风格的分类下拉，并提供按语言区分的分类文章列表页。
 
@@ -37,7 +37,7 @@
   - `categoryFromPath(locale: Locale, path: string): string`
   - `localeFromPath(path: string): Locale`（在 `src/lib/i18n.ts`）
 
-- [ ] **Step 1: 在 `src/lib/i18n.ts` 增加路径语言判断**
+- [x] **Step 1: 在 `src/lib/i18n.ts` 增加路径语言判断**
 
 在 `isChineseId` 后面加入：
 
@@ -49,7 +49,7 @@ export function localeFromPath(path: string): Locale {
 }
 ```
 
-- [ ] **Step 2: 新建 `src/lib/categories.ts`**
+- [x] **Step 2: 新建 `src/lib/categories.ts`**
 
 ```ts
 /**
@@ -175,12 +175,12 @@ export function categoryFromPath(locale: Locale, path: string): string {
 }
 ```
 
-- [ ] **Step 3: 类型检查**
+- [x] **Step 3: 类型检查**
 
 Run: `npm run typecheck`
 Expected: PASS，无新增类型错误。
 
-- [ ] **Step 4: 提交**
+- [x] **Step 4: 提交**
 
 ```bash
 git add src/lib/i18n.ts src/lib/categories.ts
@@ -200,7 +200,7 @@ git commit -m "feat(content): add category grouping and path helpers"
 - Consumes: Task 1 的 `loadCategoryGroups`、`loadCategoryPosts`；`localePath(locale, path)`。
 - Produces: 静态路由 `/category/<slug>/` 与 `/zh/category/<slug>/`。
 
-- [ ] **Step 1: 新建 `src/components/CategoryPage.astro`**
+- [x] **Step 1: 新建 `src/components/CategoryPage.astro`**
 
 ```astro
 ---
@@ -338,7 +338,7 @@ const formatDate = (date: string) =>
 </BaseLayout>
 ```
 
-- [ ] **Step 2: 新建英文路由 `src/pages/category/[category].astro`**
+- [x] **Step 2: 新建英文路由 `src/pages/category/[category].astro`**
 
 ```astro
 ---
@@ -358,7 +358,7 @@ const category = Astro.params.category ?? "";
 <CategoryPage locale="en" category={category} />
 ```
 
-- [ ] **Step 3: 新建中文路由 `src/pages/zh/category/[category].astro`**
+- [x] **Step 3: 新建中文路由 `src/pages/zh/category/[category].astro`**
 
 ```astro
 ---
@@ -378,7 +378,7 @@ const category = Astro.params.category ?? "";
 <CategoryPage locale="zh" category={category} />
 ```
 
-- [ ] **Step 4: 类型检查并构建**
+- [x] **Step 4: 类型检查并构建**
 
 Run: `npm run typecheck`
 Expected: PASS。
@@ -386,7 +386,7 @@ Expected: PASS。
 Run: `npm run build`
 Expected: 构建成功；日志中出现 `/category/cloudflare/`、`/category/e-commerce/`、`/category/kong/`、`/zh/category/cloudflare/`、`/zh/category/kong/`。
 
-- [ ] **Step 5: 断言生成的文件和链接**
+- [x] **Step 5: 断言生成的文件和链接**
 
 Run:
 
@@ -403,7 +403,7 @@ grep -q "在Docker部署Kong Gateway" dist/zh/category/kong/index.html
 
 Expected: 全部命令退出码为 0。（Header 中的分类链接在 Task 3 才出现，因此这里不检查首页。）
 
-- [ ] **Step 6: 提交**
+- [x] **Step 6: 提交**
 
 ```bash
 git add src/components/CategoryPage.astro src/pages/category src/pages/zh/category
@@ -424,7 +424,7 @@ git commit -m "feat(category): add localized category index pages"
 - Consumes: Task 1 的 `CategoryGroup`、`loadCategoryGroups`、`categoryFromPath`；`localeFromPath`。
 - Produces: Header 中桌面与移动端两个分类选择器；页面 HTML 中出现 `data-category-select` 和分类链接。
 
-- [ ] **Step 1: 新建 `src/components/category-select.client.ts`**
+- [x] **Step 1: 新建 `src/components/category-select.client.ts`**
 
 ```ts
 /**
@@ -525,7 +525,7 @@ function initCategorySelect(root: HTMLElement): () => void {
 mount("[data-category-select]", initCategorySelect);
 ```
 
-- [ ] **Step 2: 新建 `src/components/CategorySelect.astro`**
+- [x] **Step 2: 新建 `src/components/CategorySelect.astro`**
 
 ```astro
 ---
@@ -650,7 +650,7 @@ const itemClass =
 </script>
 ```
 
-- [ ] **Step 3: 修改 `src/components/Header.astro` 的 imports 和推导逻辑**
+- [x] **Step 3: 修改 `src/components/Header.astro` 的 imports 和推导逻辑**
 
 在现有 imports 后加入：
 
@@ -678,7 +678,7 @@ const categoryCopy =
 const allPostsHref = localePath(locale, "/");
 ```
 
-- [ ] **Step 4: 在桌面 Header 左侧插入选择器**
+- [x] **Step 4: 在桌面 Header 左侧插入选择器**
 
 找到：
 
@@ -707,7 +707,7 @@ const allPostsHref = localePath(locale, "/");
       </div>
 ```
 
-- [ ] **Step 5: 在 Header 底部加入移动端第二行**
+- [x] **Step 5: 在 Header 底部加入移动端第二行**
 
 在 `</div>`（主 bar 的结束）之后、`{/* Phones: the tabs on a row of their own under the bar. */}` 之前插入：
 
@@ -725,7 +725,7 @@ const allPostsHref = localePath(locale, "/");
   </div>
 ```
 
-- [ ] **Step 6: 扩展移动端 Header 高度规则**
+- [x] **Step 6: 扩展移动端 Header 高度规则**
 
 把 `src/styles/globals.css` 末尾的：
 
@@ -751,7 +751,7 @@ const allPostsHref = localePath(locale, "/");
 }
 ```
 
-- [ ] **Step 7: 类型检查并构建**
+- [x] **Step 7: 类型检查并构建**
 
 Run: `npm run typecheck`
 Expected: PASS。
@@ -759,7 +759,7 @@ Expected: PASS。
 Run: `npm run build`
 Expected: PASS。
 
-- [ ] **Step 8: 断言 Header HTML**
+- [x] **Step 8: 断言 Header HTML**
 
 Run:
 
@@ -774,7 +774,7 @@ grep -q 'aria-haspopup="menu"' dist/index.html
 
 Expected: 全部退出码为 0。
 
-- [ ] **Step 9: 浏览器交互检查**
+- [x] **Step 9: 浏览器交互检查**
 
 启动开发服务器（若尚未运行）：`npm run dev -- --host 127.0.0.1 --port 4321`。
 
@@ -788,7 +788,7 @@ Expected: 全部退出码为 0。
 6. 把视口缩到 375px：Header 第二行显示分类触发器，菜单不溢出，正文不被遮挡。
 7. 从分类页点击文章再返回，View Transitions 后下拉仍可打开。
 
-- [ ] **Step 10: 提交**
+- [x] **Step 10: 提交**
 
 ```bash
 git add src/components/CategorySelect.astro src/components/category-select.client.ts src/components/Header.astro src/styles/globals.css
@@ -806,7 +806,7 @@ git commit -m "feat(header): add shadcn-style category select"
 - Consumes: Task 1–3 的全部产出。
 - Produces: 可交付的最终状态。
 
-- [ ] **Step 1: 干净构建**
+- [x] **Step 1: 干净构建**
 
 Run:
 
@@ -818,13 +818,13 @@ npm run build
 
 Expected: 两条命令均 PASS。
 
-- [ ] **Step 2: 运行 Nimbus 检查**
+- [x] **Step 2: 运行 Nimbus 检查**
 
 Run: `npx @cloudflare/nimbus-docs check --json`
 
 Expected: `status` 不为 `failed`；若有可修复项，按输出修复后重跑。
 
-- [ ] **Step 3: 复查生成产物**
+- [x] **Step 3: 复查生成产物**
 
 Run:
 
@@ -841,13 +841,13 @@ grep -q "全部文章" dist/zh/category/kong/index.html
 
 Expected: 全部退出码为 0。
 
-- [ ] **Step 4: 检查工作区**
+- [x] **Step 4: 检查工作区**
 
 Run: `git status --short`
 
 Expected: 只包含预期的源码改动；没有 `dist/`、`node_modules/` 或临时文件。
 
-- [ ] **Step 5: 提交（若 Task 4 有修复）**
+- [x] **Step 5: 提交（若 Task 4 有修复）**
 
 ```bash
 git add -A
