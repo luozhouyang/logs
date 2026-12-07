@@ -18,6 +18,12 @@ export function isChineseId(id: string): boolean {
   return id === "zh" || id.startsWith("zh/");
 }
 
+/** Locale of a site path with the deployment base already stripped. */
+export function localeFromPath(path: string): Locale {
+  const clean = path.replace(/^\/+/, "");
+  return clean === "zh" || clean.startsWith("zh/") ? "zh" : "en";
+}
+
 /** `zh/kong/introduction` → `kong/introduction`; other ids pass through. */
 export function localEntryId(id: string): string {
   return isChineseId(id) ? id.slice(3) : id;
