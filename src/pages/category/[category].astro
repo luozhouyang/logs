@@ -1,0 +1,15 @@
+---
+import CategoryPage from "@/components/CategoryPage.astro";
+import { loadCategoryGroups } from "@/lib/categories";
+
+export async function getStaticPaths() {
+  const categories = await loadCategoryGroups("en");
+  return categories.map((category) => ({
+    params: { category: category.slug },
+  }));
+}
+
+const category = Astro.params.category ?? "";
+---
+
+<CategoryPage locale="en" category={category} />

@@ -1,0 +1,132 @@
+---
+/**
+ * Editorial category index: a title, a count, and a dated list of posts.
+ * Kept out of DocsLayout because it has no sidebar, TOC or prev/next.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "./Header.astro";
+import Icon from "@cloudflare/nimbus-docs/components/Icon.astro";
+import {
+  loadCategoryGroups,
+  loadCategoryPosts,
+  type CategoryPost,
+} from "../lib/categories";
+import { localePath, type Locale } from "../lib/i18n";
+
+interface Props {
+  locale: Locale;
+  category: string;
+}
+
+const { locale, category } = Astro.props;
+const homeHref = localePath(locale, "/");
+const groups = await loadCategoryGroups(locale);
+const group = groups.find((item) => item.slug === category);
+
+const copy =
+  locale === "zh"
+    ? {
+        label: "分类",
+        all: "全部文章",
+        posts: (count: number) => `${count} 篇文章`,
+        notFound: "找不到这个分类。",
+      }
+    : {
+        label: "Category",
+        all: "All posts",
+        posts: (count: number) => `${count} ${count === 1 ? "post" : "posts"}`,
+        notFound: "Category not found.",
+      };
+
+// Only valid slugs are generated at build time; this protects the dev server
+// (and a stale bookmark) from rendering a misleading empty page as 200.
+if (!group) Astro.response.status = 404;
+
+const posts: CategoryPost[] = group
+  ? await loadCategoryPosts(locale, category)
+  : [];
+
+const dateFormatter = new Intl.DateTimeFormat(
+  locale === "zh" ? "zh-CN" : "en-US",
+  { year: "numeric", month: "short", day: "numeric" },
+);
+const formatDate = (date: string) =>
+  date ? dateFormatter.format(new Date(`${date}T00:00:00Z`)) : "";
+---
+
+<BaseLayout
+  title={group ? group.label : copy.notFound}
+  description={group ? copy.posts(group.count) : copy.notFound}
+  locale={locale === "zh" ? "zh-CN" : undefined}
+  noindex={!group}
+>
+  <div class="flex min-h-screen flex-col">
+    <Header showSidebar={false} />
+
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-(--nb-content-max) flex-1 px-4 py-10 md:px-6 md:py-14"
+    >
+      <a
+        href={homeHref}
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground no-underline transition-colors hover:text-foreground"
+      >
+        <Icon name="ph:arrow-left" class="h-3.5 w-3.5" />
+        {copy.all}
+      </a>
+
+      {group ? (
+        <Fragment>
+          <p class="mt-8 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            {copy.label}
+          </p>
+          <h1
+            class="mt-2 mb-0 text-foreground [overflow-wrap:anywhere] [text-wrap:balance]"
+            style="font-size: var(--nb-h1-size); line-height: var(--nb-h1-leading); font-weight: var(--nb-h1-weight); letter-spacing: var(--nb-h1-tracking);"
+          >
+            {group.label}
+          </h1>
+          <p class="mt-2 text-sm text-muted-foreground">
+            {copy.posts(group.count)}
+          </p>
+
+          <div class="mt-8 border-y border-border">
+            {posts.map((post) => (
+              <article class="border-b border-border last:border-b-0">
+                <a
+                  href={post.href}
+                  class="group grid gap-1.5 py-5 no-underline sm:grid-cols-[7rem_1fr] sm:gap-6"
+                >
+                  <time
+                    datetime={post.date || undefined}
+                    class="font-mono text-xs leading-5 text-muted-foreground sm:pt-0.5"
+                  >
+                    {formatDate(post.date)}
+                  </time>
+                  <div class="min-w-0">
+                    <h2 class="text-base font-medium leading-6 text-foreground transition-colors group-hover:text-brand">
+                      {post.title}
+                    </h2>
+                    {post.description && (
+                      <p class="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                        {post.description}
+                      </p>
+                    )}
+                  </div>
+                </a>
+              </article>
+            ))}
+          </div>
+        </Fragment>
+      ) : (
+        <div class="mt-8">
+          <h1 class="text-2xl font-semibold text-foreground">{copy.notFound}</h1>
+          <a href={homeHref} class="mt-4 inline-flex text-sm text-brand underline">
+            {copy.all}
+          </a>
+        </div>
+      )}
+    </main>
+  </div>
+</BaseLayout>
