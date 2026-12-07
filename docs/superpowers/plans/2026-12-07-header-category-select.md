@@ -399,10 +399,9 @@ test -f dist/zh/category/kong/index.html
 test ! -e dist/zh/category/e-commerce/index.html
 grep -q "Kong Gateway introduction" dist/category/kong/index.html
 grep -q "在Docker部署Kong Gateway" dist/zh/category/kong/index.html
-grep -q "/logs/zh/category/kong/" dist/zh/index.html
 ```
 
-Expected: 全部命令退出码为 0。
+Expected: 全部命令退出码为 0。（Header 中的分类链接在 Task 3 才出现，因此这里不检查首页。）
 
 - [ ] **Step 6: 提交**
 
